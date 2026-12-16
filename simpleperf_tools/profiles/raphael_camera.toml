@@ -1,0 +1,33 @@
+# record 和 app 的采样参数
+duration_seconds = 15   # 采样时长，单位为秒。
+event = "instructions"  # 要采样的事件。
+# event = "instructions,cpu-cycles"  # 同一次录制分别采样指令和 CPU 周期。
+# 多事件录制用 report.html 切换事件。各视图为有样本的事件生成独立火焰图，例如 flamegraph_cpu-cycles.html。
+sample_period = 1000000 # 每累计这么多次事件采一个样本。
+call_graph = "fp"       # 调用栈可选 fp、dwarf 或 none。
+# symbol_dirs = ['D:\build\symbols']  # 使用 --symbol-cache 时查找本地符号。相对路径以本 TOML 所在目录为准。
+
+[device]
+serial = ""  # 只有一台已授权设备时可留空。
+root = "auto"  # auto 按需尝试提权，always 在设备未 root 时尝试，never 使用当前权限。
+
+[targets]
+# 左侧是工具里使用的目标名，右侧填设备上的实际进程名。
+app = "com.android.camera"
+provider = "android.hardware.camera.provider@2.4-service_64"
+cameraserver = "cameraserver"
+
+[app]
+launch_timeout_seconds = 60  # 等待手动启动 App 的超时预算，单位为秒。
+# package = "com.android.camera"  # 省略时，从单一的 targets.app 推断包名。
+
+[stat]
+duration_seconds = 10  # 每个范围、每个事件组的计数时长，单位为秒。
+# 按数组中的顺序采集。只想换范围，把下面生效的 scopes 改成所需写法。
+# scopes = ["all"]             # 只抓整机。
+# scopes = ["app", "provider"] # 先抓 App，再单独抓 Provider。
+# scopes = ["app,provider"]    # App 和 Provider 在同一窗口计数。
+scopes = ["all", "app", "provider", "cameraserver"]
+cpu_events = ["cpu-cycles", "instructions"]  # 同一组计数。
+# 设备支持这些内存或缓存事件时，可取消下一行的注释。该组会单独采集。
+# memory_events = ["raw-mem-access", "raw-mem-access-rd", "raw-mem-access-wr", "cache-misses"]
